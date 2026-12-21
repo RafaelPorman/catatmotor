@@ -94,10 +94,21 @@
     const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
     const $=id=>document.getElementById(id);
     const KATALOG_MOTOR={
-      Honda:{Matic:["Vario 110","Vario 125","Vario 150","Vario 160","BeAT","BeAT Street","Scoopy","Genio","Stylo 160","Spacy","PCX 125","PCX 150","PCX 160","ADV 150","ADV 160"],Bebek:["Supra X 125","Supra Fit","Supra GTR 150","Revo","Blade","Karisma","Astrea Grand"]},
-      Yamaha:{Matic:["Mio Sporty","Mio Smile","Mio Soul","Soul GT","Mio J","Mio M3","Mio S","Gear 125","FreeGo","Xeon","Fino","Fazzio","Grand Filano","Lexi","NMAX","Aerox","XMAX"],Bebek:["Jupiter Z","Jupiter Z1","Jupiter MX","Vega R / ZR","Vega Force","F1ZR","Crypton"]},
-      Suzuki:{Matic:["Spin 125","Skywave 125","Skydrive 125","Hayate 125","Nex / Nex II","Address","Burgman Street 125EX"],Bebek:["Smash","Shogun","Satria F150"]},
-      Vespa:{Matic:["LX","S","Primavera","Sprint","GTS"]}
+      Honda:{
+        Matic:["Vario 110 Karbu","Vario Techno 110","Vario 110 FI","Vario 125 Old (KZR)","Vario 125 LED (K60)","Vario 150 LED (K59)","Vario 125/150 All New (K60R/K59J)","Vario 160 (K2S)","BeAT Karbu (KVY)","BeAT FI (K25)","BeAT eSP (K81)","BeAT Deluxe (K1A)","BeAT Street (K81/K1A)","Scoopy Karbu","Scoopy FI / eSP","Scoopy New","Genio","Stylo 160","Spacy","PCX 150 CBU","PCX 150 Lokal","PCX 160","ADV 150","ADV 160"],
+        Bebek:["Supra X 125","Supra Fit","Supra GTR 150","Revo Fit","Blade 110/125","Karisma 125","Astrea Grand"]
+      },
+      Yamaha:{
+        Matic:["Mio Sporty","Mio Smile (28D)","Mio Soul (14D)","Soul GT (1KP)","Mio J (54P)","Mio M3 (2PH)","Mio S","NMAX Old Gen 1 (2DP)","NMAX New Gen 2 (B6H)","NMAX Turbo Gen 3","Aerox 155 Old (B65)","Aerox 155 Connected","XMAX 250","Lexi 125 / LX 155","Gear 125","FreeGo 125","Xeon / Xeon RC","Fino 115/125","Fazzio","Grand Filano"],
+        Bebek:["Jupiter Z Burhan","Jupiter Z1","Jupiter MX 135","Crypton","Vega R / ZR","Vega Force","F1ZR"]
+      },
+      Suzuki:{
+        Matic:["Spin 125","Skywave 125","Skydrive 125","Hayate 125","Nex / Nex II","Address 110","Burgman Street 125EX"],
+        Bebek:["Smash 110","Shogun 110/125","Satria F150"]
+      },
+      Vespa:{
+        Matic:["LX 125/150","S 125/150","Primavera","Sprint 150","GTS 150/300"]
+      }
     };
     let authMode="login",currentUser=null,motors=[],selectedMotor=null,records=[],editingMotorId=null;
     const currency=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
