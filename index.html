@@ -132,6 +132,59 @@
       "./assets/motors/suzuki-spin-125.png",
       "./assets/motors/suzuki-skywave-125.png"
     ]);
+    const MOTOR_IMAGE_V4=new Set([
+      "./assets/motors/honda-beat-deluxe-k1a.png",
+      "./assets/motors/honda-beat-street-k81-k1a.png",
+      "./assets/motors/honda-scoopy-karbu.png",
+      "./assets/motors/honda-scoopy-fi-esp.png",
+      "./assets/motors/honda-scoopy-new.png",
+      "./assets/motors/honda-genio.png",
+      "./assets/motors/honda-stylo-160.png",
+      "./assets/motors/honda-pcx-150-cbu.png",
+      "./assets/motors/honda-pcx-150-lokal.png",
+      "./assets/motors/honda-pcx-160.png",
+      "./assets/motors/honda-adv-150.png",
+      "./assets/motors/honda-adv-160.png",
+      "./assets/motors/honda-supra-x-125.png",
+      "./assets/motors/honda-supra-fit.png",
+      "./assets/motors/honda-supra-gtr-150.png",
+      "./assets/motors/honda-revo-fit.png",
+      "./assets/motors/honda-blade-110-125.png",
+      "./assets/motors/honda-karisma-125.png",
+      "./assets/motors/honda-astrea-grand.png",
+      "./assets/motors/yamaha-soul-gt-1kp.png",
+      "./assets/motors/yamaha-mio-j-54p.png",
+      "./assets/motors/yamaha-mio-m3-2ph.png",
+      "./assets/motors/yamaha-nmax-old-gen-1-2dp.png",
+      "./assets/motors/yamaha-nmax-new-gen-2-b6h.png",
+      "./assets/motors/yamaha-nmax-turbo-gen-3.png"
+    ]);
+    const MOTOR_IMAGE_V5=new Set([
+      "./assets/motors/yamaha-aerox-155-old-b65.png",
+      "./assets/motors/yamaha-aerox-155-connected.png",
+      "./assets/motors/yamaha-xmax-250.png",
+      "./assets/motors/yamaha-lexi-125-lx-155.png",
+      "./assets/motors/yamaha-freego-125.png",
+      "./assets/motors/yamaha-fino-115-125.png",
+      "./assets/motors/yamaha-fazzio.png",
+      "./assets/motors/yamaha-grand-filano.png",
+      "./assets/motors/yamaha-jupiter-z-burhan.png",
+      "./assets/motors/yamaha-jupiter-z1.png",
+      "./assets/motors/yamaha-jupiter-mx-135.png",
+      "./assets/motors/yamaha-crypton.png",
+      "./assets/motors/suzuki-skydrive-125.png",
+      "./assets/motors/suzuki-hayate-125.png",
+      "./assets/motors/suzuki-nex-nex-ii.png",
+      "./assets/motors/suzuki-address-110.png",
+      "./assets/motors/suzuki-smash-110.png",
+      "./assets/motors/suzuki-shogun-110-125.png",
+      "./assets/motors/suzuki-satria-f150.png",
+      "./assets/motors/vespa-lx-125-150.png",
+      "./assets/motors/vespa-s-125-150.png",
+      "./assets/motors/vespa-primavera.png",
+      "./assets/motors/vespa-sprint-150.png",
+      "./assets/motors/vespa-gts-150-300.png"
+    ]);
     let authMode="login",currentUser=null,motors=[],selectedMotor=null,records=[],editingMotorId=null;
     const currency=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
     const number=new Intl.NumberFormat("id-ID");
@@ -223,6 +276,8 @@
       }
       if(!match)return null;
       const url=`./assets/motors/${motorSlug(brandKey)}-${motorSlug(match)}.png`;
+      if(MOTOR_IMAGE_V5.has(url))return`${url}?v=5`;
+      if(MOTOR_IMAGE_V4.has(url))return`${url}?v=4`;
       return MOTOR_IMAGE_V3.has(url)?`${url}?v=3`:url;
     }
     function renderMotorVisual(target,brand,model){
