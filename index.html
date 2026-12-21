@@ -535,7 +535,7 @@
   <script>
     const SUPABASE_URL = "https://jcchcvtwecvbmdzwmavv.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_yk3bFnkAfbp-ZBS11s_MNA_Y4aoZXPj";
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const loading = document.getElementById("loading");
     const authPage = document.getElementById("authPage");
@@ -654,10 +654,10 @@
 
       try {
         if (authMode === "login") {
-          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
         } else {
-          const { data, error } = await supabase.auth.signUp({
+          const { data, error } = await supabaseClient.auth.signUp({
             email,
             password,
             options: {
@@ -681,7 +681,7 @@
 
     async function logout() {
       logoutButton.disabled = true;
-      const { error } = await supabase.auth.signOut();
+      const { error } = await supabaseClient.auth.signOut();
       logoutButton.disabled = false;
       if (error) {
         alert(`Gagal keluar: ${friendlyError(error)}`);
@@ -694,7 +694,7 @@
       emptyState.classList.remove("hidden");
       tableWrap.classList.add("hidden");
 
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from("servis_motor")
         .select("*")
         .eq("user_id", currentUser.id)
@@ -777,7 +777,7 @@
       };
 
       try {
-        const { error } = await supabase
+        const { error } = await supabaseClient
           .from("servis_motor")
           .insert([payload]);
 
@@ -801,7 +801,7 @@
       button.disabled = true;
       button.textContent = "Menghapus...";
 
-      let query = supabase
+      let query = supabaseClient
         .from("servis_motor")
         .delete()
         .eq("user_id", currentUser.id);
@@ -833,11 +833,11 @@
     logoutButton.addEventListener("click", logout);
     serviceForm.addEventListener("submit", addRecord);
 
-    supabase.auth.onAuthStateChange((_event, session) => {
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => handleSession(session), 0);
     });
 
-    supabase.auth.getSession().then(({ data }) => handleSession(data.session));
+    supabaseClient.auth.getSession().then(({ data }) => handleSession(data.session));
   </script>
 </body>
 </html>
