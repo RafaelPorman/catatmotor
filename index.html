@@ -74,7 +74,7 @@
 
   <div id="motorModal" class="modal hidden" role="dialog" aria-modal="true"><section class="modal-card"><div class="modal-head"><h2 id="motorModalTitle">Tambah Motor</h2><button id="closeMotorModal" class="close" aria-label="Tutup">×</button></div>
     <form id="motorForm">
-      <div id="motorPreview" class="preview"><div id="previewSvg"></div><div class="preview-label"><strong id="previewCategory">Motor Netral</strong><span>Preview siluet motor</span></div></div>
+      <div id="motorPreview" class="preview"><div id="previewSvg"></div><div class="preview-label"><strong id="previewCategory">Lain-lain</strong><span>Preview siluet motor</span></div></div>
       <div class="field"><label for="merek">Merek</label><select id="merek" required><option value="">Pilih merek</option></select></div>
       <div id="merekManualField" class="field hidden"><label for="merekManual">Merek Manual</label><input id="merekManual" maxlength="50" placeholder="Tulis merek motor"></div>
       <div class="field"><label for="model">Model/Tipe</label><select id="model" disabled required><option value="">Pilih merek terlebih dahulu</option></select></div>
@@ -141,7 +141,38 @@
     const date=v=>new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric"}).format(new Date(v+"T00:00:00"));
     const friendly=e=>{const m=e?.message||"Terjadi kesalahan. Coba lagi.";if(m.includes("Invalid login credentials"))return"Email atau password salah.";if(m.includes("User already registered"))return"Email tersebut sudah terdaftar.";if(m.includes("Email not confirmed"))return"Konfirmasi email terlebih dahulu.";return m};
     const displayName=u=>u?.user_metadata?.display_name?.trim()||u?.email||"Pengguna";
-    const ARCHETYPE_LABEL={matic_ramping:"Skutik Ramping",matic_maxi:"Skutik Maxi",matic_retro:"Skutik Retro",bebek:"Bebek",default:"Motor Netral"};
+    function getMotorCategoryLabel(merek="",model=""){
+      const brand=normalizeMotor(merek),name=String(model||"").toLowerCase(),nameKey=normalizeMotor(model);
+
+      if(nameKey.startsWith("vario110")||nameKey.startsWith("variotechno"))return"Matic Kecil";
+
+      if(nameKey.includes("pcx")||nameKey.includes("adv")||nameKey.includes("nmax")||
+        nameKey.includes("aerox")||nameKey.includes("xmax")||nameKey.includes("gts"))return"Matic Gede";
+
+      if(nameKey.includes("stylo160")||nameKey.includes("vario125")||
+        nameKey.includes("vario150")||nameKey.includes("vario160")||
+        nameKey.includes("grandfilano")||nameKey.includes("lexi")||
+        nameKey.includes("skywave")||nameKey.includes("hayate")||
+        nameKey.includes("burgman")||nameKey.includes("primavera")||
+        nameKey.includes("sprint"))return"Matic Sedang";
+
+      if(nameKey.includes("beat")||nameKey.includes("scoopy")||nameKey.includes("genio")||
+        nameKey.includes("spacy")||nameKey.includes("mio")||nameKey.includes("soul")||
+        nameKey.includes("gear")||nameKey.includes("freego")||nameKey.includes("xeon")||
+        nameKey.includes("fino")||nameKey.includes("fazzio")||nameKey.includes("spin")||
+        nameKey.includes("skydrive")||nameKey.includes("nex")||nameKey.includes("address")||
+        (brand==="vespa"&&(nameKey.includes("lx")||nameKey.startsWith("s"))))return"Matic Kecil";
+
+      if(nameKey.includes("supra")||nameKey.includes("revo")||nameKey.includes("blade")||
+        nameKey.includes("karisma")||nameKey.includes("astrea")||nameKey.includes("jupiter")||
+        nameKey.includes("vega")||nameKey.includes("f1zr")||nameKey.includes("crypton")||
+        nameKey.includes("smash")||nameKey.includes("shogun")||nameKey.includes("satria"))return"Motor Bebek";
+
+      if(/cbr|r15|r25|r3|yzf|ninja|zx25|zx4|zx6|zx10|gsxr|nsr|panigale|rc200|rc250|rc390|fairing/.test(nameKey)||
+        name.includes("zx-")||name.includes("gsx-r"))return"Motor Fairing";
+
+      return"Lain-lain";
+    }
     function getMotorArchetype(merek="",model=""){
       const brand=String(merek).toLowerCase(),name=String(model).toLowerCase();
       if(brand==="vespa"||/scoopy|genio|stylo|fino|fazzio|grand filano/.test(name))return"matic_retro";
@@ -215,7 +246,7 @@
     async function logout(){["logoutButton","detailLogoutButton"].forEach(id=>$(id).disabled=true);const{error}=await supabaseClient.auth.signOut();["logoutButton","detailLogoutButton"].forEach(id=>$(id).disabled=false);if(error)alert("Gagal keluar: "+friendly(error))}
     async function loadMotors(){if(!currentUser)return;$("motorGrid").innerHTML='<div class="empty-card"><p>Memuat daftar motor...</p></div>';const{data,error}=await supabaseClient.from("motor").select("*").eq("user_id",currentUser.id).order("tahun",{ascending:false});if(error){$("motorGrid").innerHTML='<div class="empty-card"><h2>Gagal memuat motor</h2><p>'+friendly(error)+'</p></div>';return}motors=data||[];renderMotors()}
     function renderMotors(){const grid=$("motorGrid");grid.replaceChildren();if(!motors.length){const empty=document.createElement("div");empty.className="empty-card";empty.innerHTML="<h2>Belum ada motor</h2><p>Tambahkan motor pertama untuk mulai mencatat riwayat servis.</p>";const b=document.createElement("button");b.className="primary";b.textContent="+ Tambah Motor Pertama";b.onclick=()=>openMotorModal();empty.appendChild(b);grid.appendChild(empty)}
-      motors.forEach(m=>{const archetype=getMotorArchetype(m.merek,m.model),theme=getMotorTheme(m.merek),c=document.createElement("article");c.className="motor-card";c.tabIndex=0;c.style.setProperty("--card-bg",theme.bg);c.style.setProperty("--card-accent",theme.accent);c.innerHTML=`<div class="motor-visual"></div><div class="motor-body"><span class="motor-badge">${ARCHETYPE_LABEL[archetype]}</span><h2>${escapeHTML(m.merek)}</h2><div class="motor-model">${escapeHTML(m.model)}</div><div class="motor-meta"><span>Tahun: ${m.tahun}</span><span class="plate">${escapeHTML(m.plat_nomor||"Tanpa plat")}</span></div></div>`;renderMotorVisual(c.querySelector(".motor-visual"),m.merek,m.model);const actions=document.createElement("div");actions.className="motor-actions";const edit=document.createElement("button");edit.className="card-button";edit.textContent="Edit";edit.onclick=e=>{e.stopPropagation();openMotorModal(m)};const del=document.createElement("button");del.className="card-button danger";del.textContent="Hapus";del.onclick=e=>{e.stopPropagation();deleteMotor(m)};actions.append(edit,del);c.querySelector(".motor-body").appendChild(actions);c.onclick=()=>openDetail(m);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(m)}};grid.appendChild(c)});
+      motors.forEach(m=>{const theme=getMotorTheme(m.merek),c=document.createElement("article");c.className="motor-card";c.tabIndex=0;c.style.setProperty("--card-bg",theme.bg);c.style.setProperty("--card-accent",theme.accent);c.innerHTML=`<div class="motor-visual"></div><div class="motor-body"><span class="motor-badge">${escapeHTML(getMotorCategoryLabel(m.merek,m.model))}</span><h2>${escapeHTML(m.merek)}</h2><div class="motor-model">${escapeHTML(m.model)}</div><div class="motor-meta"><span>Tahun: ${m.tahun}</span><span class="plate">${escapeHTML(m.plat_nomor||"Tanpa plat")}</span></div></div>`;renderMotorVisual(c.querySelector(".motor-visual"),m.merek,m.model);const actions=document.createElement("div");actions.className="motor-actions";const edit=document.createElement("button");edit.className="card-button";edit.textContent="Edit";edit.onclick=e=>{e.stopPropagation();openMotorModal(m)};const del=document.createElement("button");del.className="card-button danger";del.textContent="Hapus";del.onclick=e=>{e.stopPropagation();deleteMotor(m)};actions.append(edit,del);c.querySelector(".motor-body").appendChild(actions);c.onclick=()=>openDetail(m);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(m)}};grid.appendChild(c)});
       const add=document.createElement("button");add.className="add-card";add.textContent="+ Tambah Motor";add.onclick=()=>openMotorModal();grid.appendChild(add)}
     function escapeHTML(v){const d=document.createElement("div");d.textContent=v;return d.innerHTML}
     function populateBrandOptions(){
@@ -242,10 +273,10 @@
     function updatePreview(){
       const brand=$("merek").value==="lainnya"?$("merekManual").value.trim():$("merek").value;
       const model=$("model").value==="lainnya"||$("merek").value==="lainnya"?$("modelManual").value.trim():$("model").value;
-      const archetype=getMotorArchetype(brand,model),theme=getMotorTheme(brand);
+      const theme=getMotorTheme(brand);
       renderMotorVisual($("previewSvg"),brand,model);
       $("previewSvg").style.color=theme.accent;
-      $("previewCategory").textContent=ARCHETYPE_LABEL[archetype];
+      $("previewCategory").textContent=getMotorCategoryLabel(brand,model);
       $("motorPreview").style.setProperty("--card-accent",theme.accent);
     }
     function openMotorModal(m=null){
