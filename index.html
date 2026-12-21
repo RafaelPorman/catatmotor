@@ -288,6 +288,25 @@
 
     .history-head h2 { margin: 0; }
 
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .export-button {
+      padding: 9px 14px;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .export-button:hover { background: #edf5f3; }
+    .export-button:disabled { cursor: not-allowed; opacity: .45; }
+
     .count-badge {
       padding: 5px 10px;
       border-radius: 999px;
@@ -382,10 +401,33 @@
       .shell { width: min(100% - 20px, 1120px); padding-top: 18px; }
       .topbar { margin-bottom: 24px; }
       .brand span:last-child { display: none; }
+      .auth-card {
+        padding: 24px 20px;
+        border-radius: 22px;
+      }
+      .auth-card h1 { margin-top: 18px; }
+      .tabs { margin-bottom: 18px; }
+      .tab { min-height: 44px; }
+      .primary-button { min-height: 48px; }
       .hero h1 { font-size: 34px; }
+      .summary-card {
+        padding: 18px 20px;
+        border-radius: 18px;
+      }
       .form-panel { padding: 20px; }
       .form-row { grid-template-columns: 1fr; gap: 0; }
-      .history-head { padding: 20px 20px 16px; }
+      .history-head {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 20px 20px 16px;
+      }
+      .history-actions {
+        justify-content: space-between;
+      }
+      .export-button {
+        min-height: 42px;
+        flex: 1;
+      }
       table, tbody, tr, td { display: block; width: 100%; }
       thead { display: none; }
       tbody tr {
@@ -444,6 +486,10 @@
         <div class="field">
           <label for="email">Email</label>
           <input id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required>
+        </div>
+        <div id="displayNameField" class="field hidden">
+          <label for="displayName">Nama tampilan</label>
+          <input id="displayName" name="displayName" type="text" autocomplete="name" maxlength="50" placeholder="Nama yang ingin ditampilkan">
         </div>
         <div class="field">
           <label for="password">Password</label>
@@ -510,7 +556,10 @@
       <section class="panel history-panel">
         <div class="history-head">
           <h2>Riwayat servis</h2>
-          <span id="recordCount" class="count-badge">0 data</span>
+          <div class="history-actions">
+            <button id="exportButton" class="export-button" type="button" disabled>Ekspor spreadsheet</button>
+            <span id="recordCount" class="count-badge">0 data</span>
+          </div>
         </div>
         <div id="tableWrap" class="table-wrap hidden">
           <table>
@@ -543,6 +592,8 @@
     const authForm = document.getElementById("authForm");
     const authMessage = document.getElementById("authMessage");
     const authSubmit = document.getElementById("authSubmit");
+    const displayNameField = document.getElementById("displayNameField");
+    const displayNameInput = document.getElementById("displayName");
     const loginTab = document.getElementById("loginTab");
     const registerTab = document.getElementById("registerTab");
     const logoutButton = document.getElementById("logoutButton");
@@ -555,6 +606,7 @@
     const emptyState = document.getElementById("emptyState");
     const recordCount = document.getElementById("recordCount");
     const totalExpense = document.getElementById("totalExpense");
+    const exportButton = document.getElementById("exportButton");
     const tanggalInput = document.getElementById("tanggal");
 
     let authMode = "login";
@@ -614,6 +666,8 @@
       loginTab.classList.toggle("active", loginActive);
       registerTab.classList.toggle("active", !loginActive);
       authSubmit.textContent = loginActive ? "Masuk" : "Daftar";
+      displayNameField.classList.toggle("hidden", loginActive);
+      displayNameInput.required = !loginActive;
       document.getElementById("password").autocomplete = loginActive ? "current-password" : "new-password";
       setMessage(authMessage, "");
     }
@@ -629,7 +683,8 @@
       loading.classList.add("hidden");
       authPage.classList.add("hidden");
       dashboard.classList.remove("hidden");
-      welcomeText.textContent = `Pantau semua aktivitas perawatan untuk ${user.email}.`;
+      const displayName = user.user_metadata?.display_name || user.email;
+      welcomeText.textContent = `Pantau semua aktivitas perawatan untuk ${displayName}.`;
       tanggalInput.value = todayISO();
       loadRecords();
     }
@@ -651,6 +706,7 @@
 
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      const displayName = displayNameInput.value.trim();
 
       try {
         if (authMode === "login") {
@@ -661,7 +717,10 @@
             email,
             password,
             options: {
-              emailRedirectTo: window.location.href
+              emailRedirectTo: window.location.href,
+              data: {
+                display_name: displayName
+              }
             }
           });
           if (error) throw error;
@@ -715,6 +774,7 @@
       const total = records.reduce((sum, row) => sum + Number(row.biaya || 0), 0);
       totalExpense.textContent = currencyFormatter.format(total);
       recordCount.textContent = `${records.length} data`;
+      exportButton.disabled = records.length === 0;
 
       if (records.length === 0) {
         tableWrap.classList.add("hidden");
@@ -827,11 +887,47 @@
       await loadRecords();
     }
 
+    function csvCell(value) {
+      let text = String(value ?? "");
+      if (/^[=+\-@]/.test(text)) {
+        text = `'${text}`;
+      }
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    function exportRecords() {
+      if (records.length === 0) return;
+
+      const rows = [
+        ["Tanggal", "Kilometer", "Keterangan", "Biaya"],
+        ...records.map((row) => [
+          row.tanggal,
+          row.km,
+          row.keterangan,
+          row.biaya
+        ])
+      ];
+      const csv = "\uFEFF" + rows
+        .map((row) => row.map(csvCell).join(";"))
+        .join("\r\n");
+      const url = URL.createObjectURL(new Blob([csv], {
+        type: "text/csv;charset=utf-8"
+      }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "riwayat-servis.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
     loginTab.addEventListener("click", () => setAuthMode("login"));
     registerTab.addEventListener("click", () => setAuthMode("register"));
     authForm.addEventListener("submit", authenticate);
     logoutButton.addEventListener("click", logout);
     serviceForm.addEventListener("submit", addRecord);
+    exportButton.addEventListener("click", exportRecords);
 
     supabaseClient.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => handleSession(session), 0);
