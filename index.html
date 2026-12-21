@@ -110,6 +110,28 @@
         Matic:["LX 125/150","S 125/150","Primavera","Sprint 150","GTS 150/300"]
       }
     };
+    const MOTOR_IMAGE_V3=new Set([
+      "./assets/motors/honda-vario-110-karbu.png",
+      "./assets/motors/honda-vario-techno-110.png",
+      "./assets/motors/honda-vario-110-fi.png",
+      "./assets/motors/honda-vario-125-old-kzr.png",
+      "./assets/motors/honda-vario-125-led-k60.png",
+      "./assets/motors/honda-vario-150-led-k59.png",
+      "./assets/motors/honda-vario-125-150-all-new-k60r-k59j.png",
+      "./assets/motors/honda-vario-160-k2s.png",
+      "./assets/motors/honda-beat-karbu-kvy.png",
+      "./assets/motors/honda-beat-fi-k25.png",
+      "./assets/motors/honda-beat-esp-k81.png",
+      "./assets/motors/honda-spacy.png",
+      "./assets/motors/yamaha-mio-sporty.png",
+      "./assets/motors/yamaha-mio-smile-28d.png",
+      "./assets/motors/yamaha-mio-soul-14d.png",
+      "./assets/motors/yamaha-mio-s.png",
+      "./assets/motors/yamaha-gear-125.png",
+      "./assets/motors/yamaha-xeon-xeon-rc.png",
+      "./assets/motors/suzuki-spin-125.png",
+      "./assets/motors/suzuki-skywave-125.png"
+    ]);
     let authMode="login",currentUser=null,motors=[],selectedMotor=null,records=[],editingMotorId=null;
     const currency=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
     const number=new Intl.NumberFormat("id-ID");
@@ -168,7 +190,9 @@
             (normalizedModel.includes(normalizedCandidate)||normalizedCandidate.includes(normalizedModel));
         });
       }
-      return match?`./assets/motors/${motorSlug(brandKey)}-${motorSlug(match)}.png`:null;
+      if(!match)return null;
+      const url=`./assets/motors/${motorSlug(brandKey)}-${motorSlug(match)}.png`;
+      return MOTOR_IMAGE_V3.has(url)?`${url}?v=3`:url;
     }
     function renderMotorVisual(target,brand,model){
       const archetype=getMotorArchetype(brand,model),url=getMotorImageUrl(brand,model);
